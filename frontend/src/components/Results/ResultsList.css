@@ -1,0 +1,10 @@
+.results-list {
+  padding: 1.25rem 2rem;
+}
+
+.results-empty {
+  padding: 2.5rem;
+  text-align: center;
+  color: var(--text-dim);
+  font-size: 0.95rem;
+}
