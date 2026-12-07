@@ -27,6 +27,20 @@ class TestSQLiteDocumentRepository:
         doc_repo.save(Document(0, "/a.txt", "a.txt", 1, datetime.now()))
         assert doc_repo.next_id() == 1
 
+    def test_delete_removes_document_and_index_entries(self, repos):
+        doc_repo, index_repo, *_ = repos
+        doc_repo.save(Document(0, "/a.txt", "a.txt", 2, datetime.now()))
+        index_repo.add_posting("cat", [Posting(0, 1, [0])])
+        index_repo.add_document_terms(0, {"cat": 1})
+        index_repo.add_embedding(0, [0.1, 0.2])
+
+        doc_repo.delete(0)
+
+        assert doc_repo.get(0) is None
+        assert index_repo.get_postings("cat") == []
+        assert index_repo.get_document_terms(0) == {}
+        assert index_repo.get_embeddings() == {}
+
 
 class TestSQLiteIndexRepository:
     def test_add_and_get_postings(self, repos):

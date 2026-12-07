@@ -57,3 +57,31 @@ class TestSystemEndToEnd:
         assert isinstance(body, list)
         assert body
         assert all("doc_id" in item and "title" in item for item in body)
+
+    def test_delete_document_removes_from_disk_and_index(self, client, repos):
+        from backend.app.main import app
+        from backend.app.api.deps import get_document_service
+        from backend.app.services.document_service import DocumentService
+
+        doc_repo, _, _, directory_repo = repos
+        app.dependency_overrides[get_document_service] = lambda: DocumentService(
+            doc_repo, directory_repo
+        )
+        try:
+            client.post("/index/build")
+            docs = client.get("/documents").json()
+            assert len(docs) == 2
+            target = docs[0]
+
+            resp = client.delete(f"/documents/{target['doc_id']}")
+            assert resp.status_code == 200
+
+            remaining = client.get("/documents").json()
+            assert all(d["doc_id"] != target["doc_id"] for d in remaining)
+
+            # Incremental build after delete must not resurrect the removed doc.
+            build = client.post("/index/build")
+            assert build.status_code == 200
+            assert build.json()["total_documents"] == 1
+        finally:
+            app.dependency_overrides.pop(get_document_service, None)

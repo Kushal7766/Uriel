@@ -51,6 +51,9 @@ async def lifespan(app: FastAPI):
     repos = get_repositories()
     doc_repo = repos[0]
     if get_settings().auto_index_on_startup:
+        pruned = get_index_service().prune_missing_documents()
+        if pruned:
+            logger.info("Pruned %d missing document(s) from repository.", pruned)
         doc_count = doc_repo.count() if hasattr(doc_repo, "count") else len(doc_repo.all())
         if doc_count == 0:
             logger.info("Corpus is empty. Launching initial background index...")

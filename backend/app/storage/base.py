@@ -17,6 +17,9 @@ class DocumentRepository(ABC):
     def exists_by_path(self, path: str) -> bool: ...
     @abstractmethod
     def next_id(self) -> int: ...
+    def delete(self, doc_id: int) -> None:
+        """Delete a document and its associated index entries by ID."""
+        return None
 
 
 class IndexRepository(ABC):

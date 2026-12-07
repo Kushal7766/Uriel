@@ -53,6 +53,16 @@ class SQLiteDocumentRepository(DocumentRepository):
     def next_id(self) -> int:
         row = self.conn.execute("SELECT COALESCE(MAX(doc_id), -1) FROM documents").fetchone()
         return row[0] + 1
+
+    def delete(self, doc_id: int) -> None:
+        self.conn.execute("DELETE FROM postings WHERE doc_id = ?", (doc_id,))
+        self.conn.execute("DELETE FROM document_terms WHERE doc_id = ?", (doc_id,))
+        try:
+            self.conn.execute("DELETE FROM document_embeddings WHERE doc_id = ?", (doc_id,))
+        except sqlite3.OperationalError:
+            pass
+        self.conn.execute("DELETE FROM documents WHERE doc_id = ?", (doc_id,))
+        self.conn.commit()
     
     @staticmethod
     def _row_to_doc(row) -> Document:

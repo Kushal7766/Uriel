@@ -113,11 +113,11 @@ def delete_document(
     if path.is_file():
         path.unlink()
 
-    try:
-        idx_svc.start_build_async()
-    except Exception:
-        pass
-    return {"message": f"Document '{doc.title}' removed and re-indexing initiated."}
+    svc.doc_repo.delete(doc_id)
+    if idx_svc.spell_corrector:
+        idx_svc.spell_corrector.invalidate()
+
+    return {"message": f"Document '{doc.title}' removed and index updated."}
 
 
 @router.get("/{doc_id}/content", response_model=DocumentContentResponse)

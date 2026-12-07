@@ -4,6 +4,7 @@ from backend.app.storage.base import DirectoryRepository
 from backend.app.query_expansion.spell_correction import SpellCorrector
 from backend.app.index.progress import IndexProgressTracker, IndexProgressSnapshot
 import logging
+import os
 import threading
 
 logger = logging.getLogger(__name__)
@@ -24,7 +25,19 @@ class IndexService:
         self.progress_tracker = progress_tracker or IndexProgressTracker()
 
     # ---- synchronous versions: unchanged behavior, now progress-aware ----
+    def prune_missing_documents(self) -> int:
+        """Remove indexed documents whose source files no longer exist on disk."""
+        removed = 0
+        for doc_id, doc in list(self.indexer.doc_repo.all().items()):
+            if not os.path.isfile(doc.path):
+                self.indexer.doc_repo.delete(doc_id)
+                removed += 1
+        if removed and self.spell_corrector:
+            self.spell_corrector.invalidate()
+        return removed
+
     def build(self, progress: IndexProgressTracker | None = None) -> dict:
+        self.prune_missing_documents()
         before = len(self.indexer.doc_repo.all())
         directories = self.directory_repo.list()
         if progress:
