@@ -38,7 +38,7 @@ function formatMarkdown(text, sources = []) {
 }
 
 const SAMPLE_PROMPTS = [
-  "Summarize Rustam's technical skills and stack",
+  "Summarize Kushal Sapkota's technical skills and stack",
   "What are the benefits of crop diversity?",
   "What are active learning strategies in education?",
   "Extract key agricultural conclusions across documents",

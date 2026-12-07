@@ -131,4 +131,4 @@ uv run pytest
 ---
 
 ## 📄 License
-MIT License. Created by [Rustam Timalsina](https://github.com/rustamtimalsina).
+MIT License. Created by [Kushal Sapkota](https://github.com/Kushal7766).

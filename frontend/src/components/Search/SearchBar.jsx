@@ -5,7 +5,7 @@ import { IconSearch } from "../icons.jsx";
 import "./SearchBar.css";
 
 const QUICK_STARTERS = [
-  "Summarize Rustam's technical skills",
+  "Summarize Kushal Sapkota's technical skills",
   "What are the benefits of crop diversity?",
   "Active learning in secondary education",
   "Sustainable agricultural practices for soil fertility",
